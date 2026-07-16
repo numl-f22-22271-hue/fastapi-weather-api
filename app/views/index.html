@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+
+        input, button {
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        #result {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .item {
+            border: 1px solid #cccccc;
+            padding: 15px;
+        }
+
+        #message {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <h1>Weather App</h1>
+    <input id="city" type="text" placeholder="Enter city name">
+    <button onclick="getWeather()">Get Weather</button>
+    <p id="message"></p>
+    <div id="result"></div>
+
+    <script>
+        async function getWeather() {
+            const city = document.getElementById("city").value;
+            const message = document.getElementById("message");
+            const result = document.getElementById("result");
+
+            message.textContent = "";
+            result.innerHTML = "";
+
+            const response = await fetch("/weather", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({city: city})
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                message.textContent = data.detail;
+                return;
+            }
+
+            result.innerHTML = `
+                <div class="item"><b>City</b><br>${data.city}</div>
+                <div class="item"><b>Country</b><br>${data.country}</div>
+                <div class="item"><b>Temperature</b><br>${data.temperature} °C</div>
+                <div class="item"><b>Wind Speed</b><br>${data.wind_speed} km/h</div>
+            `;
+        }
+    </script>
+</body>
+</html>
